@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>HISAAB — Smart Squad Expense & Settlement Ledger</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+  <!-- Celebration Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Animated Ambient Aurora -->
+  <div class="aurora-layer">
+    <div class="orb orb-emerald"></div>
+    <div class="orb orb-gold"></div>
+    <div class="grid-mesh"></div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toastStack" class="toast-stack" aria-live="polite"></div>
+
+  <div class="app-layout">
+    <!-- =====================================
+         LEFT SIDEBAR: MULTI-GROUP WORKSPACE (LEVEL UP)
+    ====================================== -->
+    <aside class="sidebar">
+      <div class="brand-header">
+        <div class="brand-crest">₹</div>
+        <div>
+          <h1 class="brand-name">HISAAB</h1>
+          <span class="brand-sub">SMART SQUAD LEDGER</span>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label-row">
+          <span>YOUR GROUPS</span>
+          <button id="openNewGroupBtn" class="mini-pill-btn" title="Create New Group">+ New</button>
+        </div>
+        <div id="groupList" class="group-list">
+          <!-- Groups rendered dynamically -->
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="algo-chip">
+          <span class="pulse-ring"></span>
+          <div>
+            <strong>Min-Cash-Flow Engine</strong>
+            <small>Greedy debt simplification active</small>
+          </div>
+        </div>
+        <button id="resetDemoBtn" class="ghost-link-btn">↻ Restore Sample Data</button>
+      </div>
+    </aside>
+
+    <!-- =====================================
+         MAIN WORKSPACE
+    ====================================== -->
+    <main class="workspace">
+      <!-- Top Action Header -->
+      <header class="workspace-header reveal">
+        <div class="group-title-block">
+          <div class="group-emoji-badge" id="activeGroupIcon">🏖️</div>
+          <div>
+            <div class="title-line">
+              <h2 id="activeGroupName">Loading Group...</h2>
+              <span class="member-count-pill" id="memberCountPill">0 Members</span>
+            </div>
+            <p class="group-subtitle" id="activeGroupDesc">Track shared expenses & settle up in minimum transfers.</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button id="copySummaryBtn" class="btn btn-secondary">
+            <span>📋 Copy Summary</span>
+          </button>
+          <button id="openExpenseModalBtn" class="btn btn-gold">
+            <span>+ Log Expense</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Animated KPI Ribbon -->
+      <section class="kpi-grid reveal" style="--delay: 0.08s">
+        <article class="kpi-card spotlight-card">
+          <span class="kpi-label">TOTAL GROUP SPEND</span>
+          <strong class="kpi-value" id="kpiTotalSpend">₹0</strong>
+          <span class="kpi-meta" id="kpiExpenseCount">0 expenses logged</span>
+        </article>
+
+        <article class="kpi-card spotlight-card">
+          <span class="kpi-label">AVG PER PERSON</span>
+          <strong class="kpi-value" id="kpiAvgSpend">₹0</strong>
+          <span class="kpi-meta">Equalized squad share</span>
+        </article>
+
+        <article class="kpi-card spotlight-card">
+          <span class="kpi-label">TRANSFERS NEEDED</span>
+          <strong class="kpi-value gold-text" id="kpiTransfersCount">0</strong>
+          <span class="kpi-meta" id="kpiEfficiency">Optimized by min-flow</span>
+        </article>
+
+        <article class="kpi-card spotlight-card">
+          <span class="kpi-label">TOP CONTRIBUTOR</span>
+          <strong class="kpi-value emerald-text" id="kpiTopPayer">—</strong>
+          <span class="kpi-meta" id="kpiTopPayerAmt">₹0 paid so far</span>
+        </article>
+      </section>
+
+      <!-- Squad Members Strip -->
+      <section class="panel spotlight-card squad-panel reveal" style="--delay: 0.14s">
+        <div class="panel-head">
+          <div>
+            <span class="eyebrow">01 / SQUAD ROSTER</span>
+            <h3>Group Members</h3>
+          </div>
+          <form id="addMemberForm" class="inline-member-form">
+            <input type="text" id="newMemberInput" placeholder="Add friend's name..." maxlength="24" required />
+            <button type="submit" class="btn btn-emerald-sm">+ Add</button>
+          </form>
+        </div>
+        <div id="memberRoster" class="member-roster">
+          <!-- Member chips injected here -->
+        </div>
+      </section>
+
+      <!-- Dual Analytical Columns: Settlements + Net Balances -->
+      <div class="split-columns">
+        <!-- LEFT: Optimal Settlement Plan -->
+        <section class="panel spotlight-card settlements-panel reveal" style="--delay: 0.2s">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">02 / OPTIMAL SETTLE-UP</span>
+              <h3>Minimum Transfers Plan</h3>
+            </div>
+            <span class="opt-badge" id="optimizationBadge">0 TRANSFERS</span>
+          </div>
+
+          <div id="settlementList" class="settlement-list">
+            <!-- Animated transfer cards injected here -->
+          </div>
+        </section>
+
+        <!-- RIGHT: Diverging Balance Chart & Category Breakdown -->
+        <section class="panel spotlight-card balances-panel reveal" style="--delay: 0.26s">
+          <div class="panel-head">
+            <div>
+              <span class="eyebrow">03 / NET POSITIONS</span>
+              <h3>Who Gets Back vs. Owes</h3>
+            </div>
+          </div>
+
+          <div id="balanceBars" class="balance-bars">
+            <!-- Animated balance bars injected here -->
+          </div>
+
+          <div class="category-breakdown">
+            <div class="cat-head">
+              <span>SPENDING BY CATEGORY</span>
+              <span id="catTotalLabel">100%</span>
+            </div>
+            <div id="categoryBarTrack" class="cat-bar-track"></div>
+            <div id="categoryLegend" class="cat-legend"></div>
+          </div>
+        </section>
+      </div>
+
+      <!-- Full CRUD Expense Ledger -->
+      <section class="panel spotlight-card ledger-panel reveal" style="--delay: 0.32s">
+        <div class="panel-head ledger-head">
+          <div>
+            <span class="eyebrow">04 / EXPENSE LEDGER</span>
+            <h3>All Logged Expenses</h3>
+          </div>
+          <div class="ledger-controls">
+            <input type="text" id="searchExpenseInput" class="search-input" placeholder="Search expenses or payer..." />
+            <select id="categoryFilter" class="filter-select" aria-label="Filter by category">
+              <option value="all">All Categories</option>
+              <option value="Food">🍽️ Food & Drinks</option>
+              <option value="Travel">🚗 Travel & Fuel</option>
+              <option value="Stay">🏨 Stay & Rent</option>
+              <option value="Fun">🎟️ Activities</option>
+              <option value="Utilities">⚡ Utilities & Misc</option>
+              <option value="Settlement">🤝 Settlement</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="expenseLedger" class="expense-ledger">
+          <!-- Expense rows injected here -->
+        </div>
+      </section>
+
+      <footer class="workspace-footer">
+        Engineered by <strong>Nivesh Bhoir</strong> • Ascent Labs Web Development Internship (Level 2 — Task 1)
+      </footer>
+    </main>
+  </div>
+
+  <!-- =====================================
+       MODAL 1: ADD / EDIT EXPENSE
+  ====================================== -->
+  <div id="expenseModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow" id="expenseModalEyebrow">NEW TRANSACTION</span>
+          <h3 id="expenseModalTitle">Log an Expense</h3>
+        </div>
+        <button type="button" class="close-modal" data-close="expenseModal">✕</button>
+      </div>
+
+      <form id="expenseForm" class="modal-form">
+        <input type="hidden" id="editExpenseId" />
+
+        <div class="form-group">
+          <label for="expTitle">EXPENSE DESCRIPTION</label>
+          <input type="text" id="expTitle" placeholder="e.g. Beach Shack Dinner, Cab to Airport" maxlength="50" required />
+        </div>
+
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="expAmount">AMOUNT (₹)</label>
+            <input type="number" id="expAmount" min="1" step="0.01" placeholder="e.g. 2400" required />
+          </div>
+          <div class="form-group">
+            <label for="expCategory">CATEGORY</label>
+            <select id="expCategory">
+              <option value="Food">🍽️ Food & Drinks</option>
+              <option value="Travel">🚗 Travel & Fuel</option>
+              <option value="Stay">🏨 Stay & Rent</option>
+              <option value="Fun">🎟️ Activities</option>
+              <option value="Utilities">⚡ Utilities & Misc</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="expPayer">WHO PAID?</label>
+          <select id="expPayer" required></select>
+        </div>
+
+        <div class="form-group">
+          <div class="split-label-row">
+            <label>SPLIT EQUALLY BETWEEN</label>
+            <button type="button" id="toggleAllSplitBtn" class="text-action-btn">Select All</button>
+          </div>
+          <div id="splitCheckboxes" class="split-chips-grid"></div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="expenseModal">Cancel</button>
+          <button type="submit" id="saveExpenseBtn" class="btn btn-gold">Save Expense</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- =====================================
+       MODAL 2: CREATE NEW GROUP (LEVEL UP)
+  ====================================== -->
+  <div id="groupModal" class="modal-backdrop hidden" role="dialog" aria-modal="true">
+    <div class="modal-card">
+      <div class="modal-head">
+        <div>
+          <span class="eyebrow">NEW WORKSPACE</span>
+          <h3>Create a Squad Group</h3>
+        </div>
+        <button type="button" class="close-modal" data-close="groupModal">✕</button>
+      </div>
+
+      <form id="groupForm" class="modal-form">
+        <div class="form-group">
+          <label for="newGroupName">GROUP NAME</label>
+          <input type="text" id="newGroupName" placeholder="e.g. Lonavala Weekend, Hostel Wing B" maxlength="32" required />
+        </div>
+
+        <div class="form-group">
+          <label for="newGroupDesc">SHORT NOTE</label>
+          <input type="text" id="newGroupDesc" placeholder="e.g. Weekend trip & food splits" maxlength="60" />
+        </div>
+
+        <div class="form-group">
+          <label>CHOOSE ICON</label>
+          <div class="emoji-picker" id="emojiPicker">
+            <button type="button" class="emoji-opt selected" data-emoji="🏖️">🏖️</button>
+            <button type="button" class="emoji-opt" data-emoji="🏠">🏠</button>
+            <button type="button" class="emoji-opt" data-emoji="🍕">🍕</button>
+            <button type="button" class="emoji-opt" data-emoji="⛰️">⛰️</button>
+            <button type="button" class="emoji-opt" data-emoji="🎉">🎉</button>
+            <button type="button" class="emoji-opt" data-emoji="🚗">🚗</button>
+            <button type="button" class="emoji-opt" data-emoji="🎓">🎓</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="initialMembersInput">STARTING MEMBERS (COMMA SEPARATED)</label>
+          <input type="text" id="initialMembersInput" placeholder="e.g. Nivesh, Sahil, Aarav, Riya" required />
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary" data-close="groupModal">Cancel</button>
+          <button type="submit" class="btn btn-gold">Create Group</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
